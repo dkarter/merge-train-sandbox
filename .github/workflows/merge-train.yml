@@ -7,6 +7,7 @@ on:
 jobs:
   merge-train:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     concurrency:
       group: merge-train-${{ github.repository }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.ref }}
       cancel-in-progress: true
@@ -16,8 +17,12 @@ jobs:
       checks: write
       statuses: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Run merge train action
+        # This sandbox exists to exercise the action's main branch before a release.
+        # arbitre ignore=unpinned-uses
         uses: dkarter/merge-train-action@main
         with:
           token: ${{ secrets.MERGE_TRAIN_TOKEN }}
